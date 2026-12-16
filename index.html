@@ -597,20 +597,20 @@
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
-    // ---------- SMART FULL-VIDEO CHAPTER & TRANSCRIPT PARSER ----------
+    // ---------- SMART FULL-VIDEO CHAPTER & TRANSCRIPT PARSER (UNLIMITED LENGTH) ----------
     function parseChaptersOrTranscript(rawText) {
       const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
       const entries = [];
-      const tsRegex = /^[\[\(]?(\d{1,2}:\d{2}(?::\d{2})?)[\]\)]?(?:\s*[-–—|:]\s*|\s+)?(.*)$/;
+      const tsAnywhere = /[\[\(]?(\d{1,3}:\d{2}(?::\d{2})?)[\]\)]?/;
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const m = line.match(tsRegex);
+        const m = line.match(tsAnywhere);
         if (m) {
           const sec = parseTimeToSec(m[1]);
-          let title = m[2].trim();
+          let title = line.replace(m[0], '').replace(/^[-–—|:\s.]+|[-–—|:\s]+$/g, '').trim();
           // Handle YouTube transcript format where timestamp is on its own line and text is on the next line
-          if (!title && i + 1 < lines.length && !lines[i + 1].match(tsRegex)) {
+          if (!title && i + 1 < lines.length && !lines[i + 1].match(tsAnywhere)) {
             title = lines[i + 1].trim();
             i++;
           }
@@ -629,9 +629,9 @@
         }
       });
 
-      // Group overly dense transcript lines into ~5–15 minute lessons if > 25 entries
+      // Only merge if raw word-by-word transcript (> 120 timestamped lines); keep all chapters intact!
       let lessonSeeds = unique;
-      if (unique.length > 25) {
+      if (unique.length > 120) {
         lessonSeeds = [];
         let bucket = null;
         unique.forEach(item => {
@@ -756,12 +756,13 @@
       const finalTitle = fetchedTitle || (listId ? `YouTube Playlist (${listId.slice(0, 8)})` : `YouTube Course (${videoId})`);
       let lessons = chaptersRaw ? parseChaptersOrTranscript(chaptersRaw) : [];
 
-      if (lessons.length === 0) {
+      const hasCustomChapters = lessons.length > 0;
+      if (!hasCustomChapters) {
         const modules = [
-          { title: '1. Introduction & Core Concepts', dur: 25, sec: 0 },
-          { title: '2. Deep Dive & Walkthrough', dur: 35, sec: 1500 },
-          { title: '3. Practical Application', dur: 40, sec: 3600 },
-          { title: '4. Summary & Next Steps', dur: 20, sec: 6000 }
+          { title: 'Part 1: Foundations & Setup', dur: 30, sec: 0 },
+          { title: 'Part 2: Core Architecture', dur: 30, sec: 1800 },
+          { title: 'Part 3: Hands-On Implementation', dur: 30, sec: 3600 },
+          { title: 'Part 4: Advanced Patterns & Wrap-Up', dur: 30, sec: 5400 }
         ];
         lessons = modules.map((m, idx) => ({
           id: `l_${Date.now()}_${idx}`,
@@ -770,7 +771,7 @@
           durationMin: m.dur,
           notes: [
             `Structured section for ${m.title} (${finalTitle}).`,
-            `Tip: Paste the video's chapters or transcript to generate exact timestamps.`
+            `Full video duration auto-syncs when playback loads, or paste chapters anytime.`
           ],
           quiz: [{
             q: `Checkpoint for ${m.title}: How can you jump back to key moments later?`,
@@ -789,6 +790,9 @@
         sourceUrl: urlVal,
         youtubeId: videoId || '',
         listId: listId || null,
+        autoDuration: !hasCustomChapters,
+        durationSynced: false,
+        hasCustomChapters,
         totalMinutes: lessons.reduce((a, b) => a + b.durationMin, 0),
         lessons
       };
@@ -930,6 +934,11 @@
             autoplay: autoplay ? 1 : 0,
             rel: 0,
             modestbranding: 1
+          },
+          events: {
+            onReady: function (ev) {
+              syncFullVideoDuration(course, ev.target);
+            }
           }
         });
       } else {
@@ -939,6 +948,56 @@
           ? `https://www.youtube.com/embed/${course.youtubeId}?start=${sec}&autoplay=${autoplay ? 1 : 0}&rel=0&enablejsapi=1`
           : `https://www.youtube.com/embed/videoseries?list=${course.listId}&autoplay=${autoplay ? 1 : 0}`;
         host.innerHTML = `<iframe class="w-full h-full" src="${src}" title="YouTube course player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+    }
+
+    function syncFullVideoDuration(course, playerInstance) {
+      if (!course || !playerInstance || typeof playerInstance.getDuration !== 'function') return;
+      const totalSec = Math.round(playerInstance.getDuration());
+      if (!totalSec || totalSec < 60) return;
+      const totalMin = Math.round(totalSec / 60);
+
+      if (course.autoDuration && !course.durationSynced) {
+        // Split any video length (2h, 10h, 30h+) into ~30-min structured lessons
+        const numLessons = Math.max(4, Math.min(60, Math.ceil(totalMin / 30)));
+        const secPerLesson = Math.floor(totalSec / numLessons);
+        const durPerLesson = Math.max(5, Math.round(secPerLesson / 60));
+        const baseId = Date.now();
+        course.lessons = Array.from({ length: numLessons }, (_, idx) => {
+          const startSec = idx * secPerLesson;
+          return {
+            id: `l_${baseId}_${idx}`,
+            title: `Part ${idx + 1} (${formatSec(startSec)} – ${formatSec(Math.min(totalSec, (idx + 1) * secPerLesson))})`,
+            startSec,
+            durationMin: durPerLesson,
+            notes: [
+              `Section ${idx + 1} of ${numLessons} for "${course.title}".`,
+              `Starts at ${formatSec(startSec)} (Total video: ${formatDuration(totalMin)}).`
+            ],
+            quiz: [{
+              q: `Checkpoint for Part ${idx + 1}: What helps retain this ${durPerLesson}-minute block?`,
+              options: ['Pin timestamped notes & review key moments', 'Watch passively without notes', 'Skip section', 'None of the above'],
+              correct: 0,
+              explainTimeSec: startSec,
+              explainLabel: formatSec(startSec)
+            }]
+          };
+        });
+        course.totalMinutes = course.lessons.reduce((a, b) => a + b.durationMin, 0);
+        course.durationSynced = true;
+        state.activeLessonId = course.lessons[0].id;
+        saveState();
+        renderPlayerView();
+        showToast(`Synced full ${formatDuration(totalMin)} video into ${numLessons} lessons!`);
+      } else if (course.hasCustomChapters && !course.durationSynced && course.lessons.length > 0) {
+        const last = course.lessons[course.lessons.length - 1];
+        if (totalSec > last.startSec) {
+          last.durationMin = Math.max(1, Math.round((totalSec - last.startSec) / 60));
+          course.totalMinutes = course.lessons.reduce((a, b) => a + b.durationMin, 0);
+          course.durationSynced = true;
+          saveState();
+          renderPlayerView();
+        }
       }
     }
 
