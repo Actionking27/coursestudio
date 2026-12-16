@@ -163,14 +163,20 @@
                 <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Course Title (auto-fetched from YouTube if blank)</label>
                 <input id="yt-title-input" type="text" placeholder="Auto-detected from YouTube link" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               </div>
-              <div>
-                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Daily Study Pace</label>
-                <select id="yt-pace-input" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                  <option value="30">30 min / day</option>
-                  <option value="60" selected>60 min / day</option>
-                  <option value="90">90 min / day</option>
-                  <option value="120">120 min / day</option>
-                </select>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Total Length (Hours, optional)</label>
+                  <input id="yt-hours-input" type="number" min="0" max="500" step="0.5" placeholder="e.g. 60 (auto if blank)" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Daily Study Pace</label>
+                  <select id="yt-pace-input" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <option value="30">30 min / day</option>
+                    <option value="60" selected>60 min / day</option>
+                    <option value="90">90 min / day</option>
+                    <option value="120">120 min / day</option>
+                  </select>
+                </div>
               </div>
               <div class="sm:col-span-2">
                 <div class="flex items-center justify-between mb-1">
@@ -242,6 +248,9 @@
               <button onclick="setDailyPace(90)" data-pace="90" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">90m</button>
               <button onclick="setDailyPace(120)" data-pace="120" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">120m</button>
             </div>
+            <button onclick="openSetDurationModal()" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Set Length
+            </button>
             <button onclick="openPlacementModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
               <i data-lucide="zap" class="w-3.5 h-3.5"></i> Placement Test
             </button>
@@ -402,6 +411,26 @@
         <button onclick="closePlacementModal()" class="px-4 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
         <button onclick="submitPlacementTest()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Apply Results</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Set Total Course Length Modal (supports up to 500h+) -->
+  <div id="duration-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Set Full Video / Course Length</h3>
+        <button onclick="closeDurationModal()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">Enter the total length in hours (for example, <strong>60</strong> for a 60-hour video or playlist) to rebuild your full day-by-day plan.</p>
+      <form onsubmit="applyCustomCourseLength(event)" class="space-y-3">
+        <input id="modal-hours-input" type="number" min="0.5" max="500" step="0.5" required placeholder="Total hours (e.g. 60)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeDurationModal()" class="px-4 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Rebuild Plan</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -726,6 +755,7 @@
       e.preventDefault();
       const urlVal = document.getElementById('yt-url-input').value.trim();
       const customTitle = document.getElementById('yt-title-input').value.trim();
+      const customHours = parseFloat(document.getElementById('yt-hours-input').value);
       const paceVal = parseInt(document.getElementById('yt-pace-input').value, 10) || 60;
       const chaptersRaw = document.getElementById('yt-chapters-input').value.trim();
 
@@ -758,29 +788,8 @@
 
       const hasCustomChapters = lessons.length > 0;
       if (!hasCustomChapters) {
-        const modules = [
-          { title: 'Part 1: Foundations & Setup', dur: 30, sec: 0 },
-          { title: 'Part 2: Core Architecture', dur: 30, sec: 1800 },
-          { title: 'Part 3: Hands-On Implementation', dur: 30, sec: 3600 },
-          { title: 'Part 4: Advanced Patterns & Wrap-Up', dur: 30, sec: 5400 }
-        ];
-        lessons = modules.map((m, idx) => ({
-          id: `l_${Date.now()}_${idx}`,
-          title: m.title,
-          startSec: m.sec,
-          durationMin: m.dur,
-          notes: [
-            `Structured section for ${m.title} (${finalTitle}).`,
-            `Full video duration auto-syncs when playback loads, or paste chapters anytime.`
-          ],
-          quiz: [{
-            q: `Checkpoint for ${m.title}: How can you jump back to key moments later?`,
-            options: ['Pin timestamped notes inside Pinned Notes', 'Search manually every time', 'Skip quizzes', 'None of the above'],
-            correct: 0,
-            explainTimeSec: m.sec,
-            explainLabel: formatSec(m.sec)
-          }]
-        }));
+        const targetMin = !isNaN(customHours) && customHours > 0 ? Math.round(customHours * 60) : 120;
+        lessons = buildSplitLessons(finalTitle, targetMin * 60);
       }
 
       const newCourse = {
@@ -790,8 +799,8 @@
         sourceUrl: urlVal,
         youtubeId: videoId || '',
         listId: listId || null,
-        autoDuration: !hasCustomChapters,
-        durationSynced: false,
+        autoDuration: !hasCustomChapters && (isNaN(customHours) || customHours <= 0),
+        durationSynced: !isNaN(customHours) && customHours > 0,
         hasCustomChapters,
         totalMinutes: lessons.reduce((a, b) => a + b.durationMin, 0),
         lessons
@@ -807,6 +816,7 @@
       btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i> Analyze &amp; Build Course';
       document.getElementById('yt-url-input').value = '';
       document.getElementById('yt-title-input').value = '';
+      document.getElementById('yt-hours-input').value = '';
       document.getElementById('yt-chapters-input').value = '';
 
       showToast(`Course built with ${lessons.length} timestamped lessons!`);
@@ -938,6 +948,9 @@
           events: {
             onReady: function (ev) {
               syncFullVideoDuration(course, ev.target);
+            },
+            onStateChange: function (ev) {
+              syncFullVideoDuration(course, ev.target);
             }
           }
         });
@@ -951,6 +964,64 @@
       }
     }
 
+    function buildSplitLessons(courseTitle, totalSec) {
+      const totalMin = Math.max(10, Math.round(totalSec / 60));
+      const numLessons = Math.max(4, Math.min(240, Math.ceil(totalMin / 30)));
+      const secPerLesson = Math.floor(totalSec / numLessons);
+      const durPerLesson = Math.max(5, Math.round(secPerLesson / 60));
+      const baseId = Date.now();
+      return Array.from({ length: numLessons }, (_, idx) => {
+        const startSec = idx * secPerLesson;
+        const endSec = Math.min(totalSec, (idx + 1) * secPerLesson);
+        return {
+          id: `l_${baseId}_${idx}`,
+          title: `Part ${idx + 1} (${formatSec(startSec)} – ${formatSec(endSec)})`,
+          startSec,
+          durationMin: durPerLesson,
+          notes: [
+            `Section ${idx + 1} of ${numLessons} for "${courseTitle}".`,
+            `Starts at ${formatSec(startSec)} (Total length: ${formatDuration(totalMin)}).`
+          ],
+          quiz: [{
+            q: `Checkpoint for Part ${idx + 1}: What helps retain this ${durPerLesson}-minute block?`,
+            options: ['Pin timestamped notes & review key moments', 'Watch passively without notes', 'Skip section', 'None of the above'],
+            correct: 0,
+            explainTimeSec: startSec,
+            explainLabel: formatSec(startSec)
+          }]
+        };
+      });
+    }
+
+    function openSetDurationModal() {
+      const course = getActiveCourse();
+      if (!course) return;
+      document.getElementById('modal-hours-input').value = Math.round((course.totalMinutes / 60) * 10) / 10;
+      document.getElementById('duration-modal').classList.remove('hidden');
+    }
+
+    function closeDurationModal() {
+      document.getElementById('duration-modal').classList.add('hidden');
+    }
+
+    function applyCustomCourseLength(e) {
+      e.preventDefault();
+      const course = getActiveCourse();
+      if (!course) return;
+      const hours = parseFloat(document.getElementById('modal-hours-input').value);
+      if (isNaN(hours) || hours <= 0) return;
+      const totalSec = Math.round(hours * 3600);
+      course.lessons = buildSplitLessons(course.title, totalSec);
+      course.totalMinutes = course.lessons.reduce((a, b) => a + b.durationMin, 0);
+      course.durationSynced = true;
+      course.autoDuration = false;
+      state.activeLessonId = course.lessons[0].id;
+      saveState();
+      closeDurationModal();
+      renderPlayerView();
+      showToast(`Course rebuilt for ${hours} hours (${course.lessons.length} lessons)!`);
+    }
+
     function syncFullVideoDuration(course, playerInstance) {
       if (!course || !playerInstance || typeof playerInstance.getDuration !== 'function') return;
       const totalSec = Math.round(playerInstance.getDuration());
@@ -958,37 +1029,13 @@
       const totalMin = Math.round(totalSec / 60);
 
       if (course.autoDuration && !course.durationSynced) {
-        // Split any video length (2h, 10h, 30h+) into ~30-min structured lessons
-        const numLessons = Math.max(4, Math.min(60, Math.ceil(totalMin / 30)));
-        const secPerLesson = Math.floor(totalSec / numLessons);
-        const durPerLesson = Math.max(5, Math.round(secPerLesson / 60));
-        const baseId = Date.now();
-        course.lessons = Array.from({ length: numLessons }, (_, idx) => {
-          const startSec = idx * secPerLesson;
-          return {
-            id: `l_${baseId}_${idx}`,
-            title: `Part ${idx + 1} (${formatSec(startSec)} – ${formatSec(Math.min(totalSec, (idx + 1) * secPerLesson))})`,
-            startSec,
-            durationMin: durPerLesson,
-            notes: [
-              `Section ${idx + 1} of ${numLessons} for "${course.title}".`,
-              `Starts at ${formatSec(startSec)} (Total video: ${formatDuration(totalMin)}).`
-            ],
-            quiz: [{
-              q: `Checkpoint for Part ${idx + 1}: What helps retain this ${durPerLesson}-minute block?`,
-              options: ['Pin timestamped notes & review key moments', 'Watch passively without notes', 'Skip section', 'None of the above'],
-              correct: 0,
-              explainTimeSec: startSec,
-              explainLabel: formatSec(startSec)
-            }]
-          };
-        });
+        course.lessons = buildSplitLessons(course.title, totalSec);
         course.totalMinutes = course.lessons.reduce((a, b) => a + b.durationMin, 0);
         course.durationSynced = true;
         state.activeLessonId = course.lessons[0].id;
         saveState();
         renderPlayerView();
-        showToast(`Synced full ${formatDuration(totalMin)} video into ${numLessons} lessons!`);
+        showToast(`Synced full ${formatDuration(totalMin)} video into ${course.lessons.length} lessons!`);
       } else if (course.hasCustomChapters && !course.durationSynced && course.lessons.length > 0) {
         const last = course.lessons[course.lessons.length - 1];
         if (totalSec > last.startSec) {
