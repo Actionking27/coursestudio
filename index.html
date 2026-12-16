@@ -31,7 +31,7 @@
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- PRIVATE ACCESS GATE (Shown when locked without valid #key=) -->
+  <!-- PRIVATE ACCESS GATE -->
   <div id="access-gate" class="hidden fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 shadow-xl space-y-6">
       <div class="flex items-center gap-3">
@@ -66,11 +66,9 @@
         <div class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center">
           <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-base tracking-tight">CourseStudio</span>
-            <span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">Private</span>
-          </div>
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-base tracking-tight">CourseStudio</span>
+          <span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">Private</span>
         </div>
       </button>
 
@@ -129,14 +127,16 @@
 
     <!-- VIEW 1: MY COURSES & URL CONVERTER -->
     <section id="view-explore" class="space-y-8">
-      <!-- Clean Executive URL Converter Card -->
       <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm">
         <div class="max-w-3xl space-y-5">
           <div class="space-y-1.5">
-            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">YouTube to Structured Course</p>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Convert any YouTube link into a structured course.</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">YouTube to Structured Course</p>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-900">YouTube Premium Ad-Free Ready</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Convert any YouTube link into an accurate, timestamped course.</h1>
             <p class="text-sm text-zinc-600 dark:text-zinc-400">
-              Only the links you paste appear in your private library. Each course includes structured lessons, study notes, timestamp-linked quizzes, a placement test, and a daily study plan.
+              Only the links you paste appear in your library. Paste the video description/chapters or transcript below to auto-extract exact lesson titles, durations, and instant timestamp jumps.
             </p>
           </div>
 
@@ -147,21 +147,21 @@
                 <input id="yt-url-input" type="text" required placeholder="Paste YouTube video or playlist URL (e.g. https://www.youtube.com/watch?v=...)" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
               </div>
               <button type="submit" id="create-course-btn" class="px-5 py-2.5 rounded-xl bg-zinc-900 dark:bg-indigo-600 hover:bg-zinc-800 dark:hover:bg-indigo-500 font-semibold text-sm text-white flex items-center justify-center gap-2 shrink-0 transition-colors">
-                <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Course
+                <i data-lucide="wand-2" class="w-4 h-4"></i> Analyze &amp; Build Course
               </button>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <button type="button" onclick="toggleAdvancedCreate()" class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors font-medium">
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                <span>Customize title, chapters/timestamps &amp; daily pace</span>
+                <span>Paste chapters / transcript for exact timestamps &amp; titles</span>
               </button>
             </div>
 
-            <div id="advanced-create-fields" class="hidden pt-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="advanced-create-fields" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Course Title (auto-fetched if blank)</label>
-                <input id="yt-title-input" type="text" placeholder="e.g. System Design Masterclass" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Course Title (auto-fetched from YouTube if blank)</label>
+                <input id="yt-title-input" type="text" placeholder="Auto-detected from YouTube link" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Daily Study Pace</label>
@@ -173,15 +173,17 @@
                 </select>
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">YouTube Chapters / Timestamps (optional — one per line, e.g. <code class="font-mono text-indigo-600 dark:text-indigo-400">00:00 Introduction</code>)</label>
-                <textarea id="yt-chapters-input" rows="3" placeholder="00:00 Introduction &amp; Setup&#10;14:20 Core Concepts&#10;32:10 Practical Implementation&#10;55:00 Review &amp; Summary" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Paste Video Description, Chapters, or Transcript (auto-extracts timestamps &amp; durations)</label>
+                </div>
+                <textarea id="yt-chapters-input" rows="4" placeholder="Paste any YouTube chapters or transcript here, e.g.:&#10;0:00 Introduction &amp; Architecture&#10;12:45 Core State Management&#10;38:10 Building the API Layer&#10;1:15:20 Testing &amp; Deployment" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
               </div>
             </div>
           </form>
         </div>
       </div>
 
-      <!-- Private Course Library (Only User-Pasted Links) -->
+      <!-- Private Course Library -->
       <div class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -228,6 +230,7 @@
             <div class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 pt-1">
               <span id="player-duration-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 font-medium"></span>
               <span id="player-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium"></span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium">Premium Ad-Free Embed</span>
             </div>
           </div>
 
@@ -248,19 +251,27 @@
         <!-- Studio Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-8 space-y-5">
-            <!-- Distraction-Free Video Player -->
+            <!-- Distraction-Free YouTube Premium-Compatible Video Player -->
             <div class="bg-black rounded-2xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-800">
               <div class="aspect-video w-full relative">
-                <iframe id="yt-iframe" class="w-full h-full" src="" title="YouTube course lesson player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <div id="yt-player-host" class="w-full h-full"></div>
               </div>
               <div class="bg-zinc-900 text-zinc-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono font-medium shrink-0" id="active-lesson-time">0:00</span>
                   <span class="font-medium truncate" id="active-lesson-title">Select a lesson</span>
                 </div>
-                <button onclick="toggleLessonComplete()" id="mark-complete-btn" class="px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span>Mark Complete</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="prevLesson()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium flex items-center gap-1">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
+                  </button>
+                  <button onclick="nextLesson()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium flex items-center gap-1">
+                    Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button onclick="toggleLessonComplete()" id="mark-complete-btn" class="px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span>Mark Complete</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -283,7 +294,7 @@
                 <div id="ltab-quiz" class="hidden space-y-5"></div>
                 <div id="ltab-pinned" class="hidden space-y-4">
                   <form onsubmit="addPinnedNote(event)" class="flex flex-col sm:flex-row gap-2">
-                    <input id="pin-time-input" type="text" placeholder="Time (e.g. 3:12)" pattern="^\d{1,2}:\d{2}$" title="Format MM:SS (e.g. 3:12)" class="sm:w-28 px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <input id="pin-time-input" type="text" placeholder="Time (e.g. 3:12)" pattern="^\d{1,2}:\d{2}(:\d{2})?$" title="Format MM:SS or H:MM:SS" class="sm:w-28 px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                     <input id="pin-text-input" type="text" required placeholder="Write a note pinned to this timestamp..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                     <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-indigo-600 text-white text-xs font-semibold shrink-0">Pin Note</button>
                   </form>
@@ -333,7 +344,6 @@
           </p>
         </div>
 
-        <!-- Custom Link Display -->
         <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
           <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Your Personal Access Link</label>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -344,7 +354,6 @@
           </div>
         </div>
 
-        <!-- Set Custom Key -->
         <form onsubmit="updateAccessKey(event)" class="space-y-3">
           <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Customize Your Secret Key</label>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -354,13 +363,12 @@
           </div>
         </form>
 
-        <!-- Lock Toggle & Backup -->
         <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
           <label class="flex items-center gap-2.5 cursor-pointer text-sm font-medium">
             <input id="lock-enabled-checkbox" type="checkbox" onchange="toggleLockOnOpen()" class="w-4 h-4 accent-indigo-600 rounded" />
             <span>Require private key when opening without custom link</span>
           </label>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button onclick="exportWorkspace()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Backup
             </button>
@@ -403,6 +411,8 @@
     <span id="toast-msg"></span>
   </div>
 
+  <!-- YouTube IFrame Player API for instant zero-reload timestamp jumping & Premium cookies -->
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     function generateSecretKey() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
@@ -429,6 +439,18 @@
     };
 
     let sessionUnlocked = true;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let loadedVideoId = null;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (state.view === 'player') {
+        const course = getActiveCourse();
+        const lesson = getActiveLesson(course);
+        if (course && lesson) mountYouTubePlayer(course, lesson.startSec, false);
+      }
+    };
 
     function loadState() {
       try {
@@ -439,7 +461,6 @@
         }
       } catch (e) {}
 
-      // Check URL hash for #key=<accessKey>
       const hash = window.location.hash || '';
       const match = hash.match(/key=([^&]+)/);
       if (match && decodeURIComponent(match[1]) === state.accessKey) {
@@ -545,7 +566,8 @@
     }
 
     function parseTimeToSec(str) {
-      const parts = str.trim().split(':').map(Number);
+      const clean = str.replace(/[\[\]()]/g, '').trim();
+      const parts = clean.split(':').map(Number);
       if (parts.some(isNaN)) return 0;
       if (parts.length === 2) return parts[0] * 60 + parts[1];
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
@@ -573,6 +595,85 @@
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ---------- SMART FULL-VIDEO CHAPTER & TRANSCRIPT PARSER ----------
+    function parseChaptersOrTranscript(rawText) {
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      const entries = [];
+      const tsRegex = /^[\[\(]?(\d{1,2}:\d{2}(?::\d{2})?)[\]\)]?(?:\s*[-–—|:]\s*|\s+)?(.*)$/;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const m = line.match(tsRegex);
+        if (m) {
+          const sec = parseTimeToSec(m[1]);
+          let title = m[2].trim();
+          // Handle YouTube transcript format where timestamp is on its own line and text is on the next line
+          if (!title && i + 1 < lines.length && !lines[i + 1].match(tsRegex)) {
+            title = lines[i + 1].trim();
+            i++;
+          }
+          if (title) {
+            entries.push({ startSec: sec, title });
+          }
+        }
+      }
+
+      // Sort chronologically & deduplicate identical timestamps
+      entries.sort((a, b) => a.startSec - b.startSec);
+      const unique = [];
+      entries.forEach(item => {
+        if (unique.length === 0 || unique[unique.length - 1].startSec !== item.startSec) {
+          unique.push(item);
+        }
+      });
+
+      // Group overly dense transcript lines into ~5–15 minute lessons if > 25 entries
+      let lessonSeeds = unique;
+      if (unique.length > 25) {
+        lessonSeeds = [];
+        let bucket = null;
+        unique.forEach(item => {
+          if (!bucket || item.startSec - bucket.startSec >= 420) {
+            if (bucket) lessonSeeds.push(bucket);
+            bucket = { startSec: item.startSec, title: item.title.slice(0, 70), extraNotes: [item.title] };
+          } else {
+            bucket.extraNotes.push(item.title);
+          }
+        });
+        if (bucket) lessonSeeds.push(bucket);
+      }
+
+      return lessonSeeds.map((item, idx) => {
+        const next = lessonSeeds[idx + 1];
+        const durationMin = next ? Math.max(1, Math.round((next.startSec - item.startSec) / 60)) : 20;
+        const notes = item.extraNotes && item.extraNotes.length > 1
+          ? item.extraNotes.slice(0, 5)
+          : [
+              `Key topic covered at ${formatSec(item.startSec)}: ${item.title}.`,
+              `Click Play or use Pinned Notes to jump directly to ${formatSec(item.startSec)}.`
+            ];
+        return {
+          id: `l_${Date.now()}_${idx}`,
+          title: item.title,
+          startSec: item.startSec,
+          durationMin,
+          notes,
+          quiz: [{
+            q: `Checkpoint for "${item.title}" (${formatSec(item.startSec)}): Which statement aligns with this section?`,
+            options: [
+              `Covers ${item.title} starting at ${formatSec(item.startSec)}`,
+              'Unrelated introductory filler',
+              'Skip without reviewing',
+              'None of the above'
+            ],
+            correct: 0,
+            explainTimeSec: item.startSec,
+            explainLabel: formatSec(item.startSec)
+          }]
+        };
+      });
     }
 
     // ---------- THEME & NAVIGATION ----------
@@ -616,7 +717,7 @@
       lucide.createIcons();
     }
 
-    // ---------- COURSE CREATION (ONLY PASTED LINKS) ----------
+    // ---------- COURSE CREATION ----------
     function toggleAdvancedCreate() {
       document.getElementById('advanced-create-fields').classList.toggle('hidden');
     }
@@ -636,7 +737,7 @@
 
       const btn = document.getElementById('create-course-btn');
       btn.disabled = true;
-      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Building...';
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Analyzing...';
       lucide.createIcons();
 
       let fetchedTitle = customTitle;
@@ -653,38 +754,14 @@
       }
 
       const finalTitle = fetchedTitle || (listId ? `YouTube Playlist (${listId.slice(0, 8)})` : `YouTube Course (${videoId})`);
-      let lessons = [];
+      let lessons = chaptersRaw ? parseChaptersOrTranscript(chaptersRaw) : [];
 
-      if (chaptersRaw) {
-        const lines = chaptersRaw.split('\n').map(l => l.trim()).filter(Boolean);
-        lines.forEach((line, idx) => {
-          const match = line.match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$/);
-          const startSec = match ? parseTimeToSec(match[1]) : idx * 900;
-          const title = match ? match[2] : line;
-          lessons.push({
-            id: `l_${Date.now()}_${idx}`,
-            title,
-            startSec,
-            durationMin: 30,
-            notes: [
-              `Study focus for "${title}".`,
-              `Pin key takeaways with timestamps while watching.`
-            ],
-            quiz: [{
-              q: `Which topic is covered in "${title}"?`,
-              options: [title, 'Unrelated topic', 'None of the above', 'Skip section'],
-              correct: 0,
-              explainTimeSec: startSec,
-              explainLabel: formatSec(startSec)
-            }]
-          });
-        });
-      } else {
+      if (lessons.length === 0) {
         const modules = [
-          { title: '1. Core Foundations & Overview', dur: 35, sec: 0 },
-          { title: '2. Key Concepts & Mental Models', dur: 45, sec: 600 },
-          { title: '3. Practical Walkthrough', dur: 55, sec: 1800 },
-          { title: '4. Deep Dive & Review', dur: 40, sec: 3000 }
+          { title: '1. Introduction & Core Concepts', dur: 25, sec: 0 },
+          { title: '2. Deep Dive & Walkthrough', dur: 35, sec: 1500 },
+          { title: '3. Practical Application', dur: 40, sec: 3600 },
+          { title: '4. Summary & Next Steps', dur: 20, sec: 6000 }
         ];
         lessons = modules.map((m, idx) => ({
           id: `l_${Date.now()}_${idx}`,
@@ -692,12 +769,12 @@
           startSec: m.sec,
           durationMin: m.dur,
           notes: [
-            `Structured lesson notes for ${m.title} (${finalTitle}).`,
-            `Use Pinned Notes to bookmark exact timestamps as you learn.`
+            `Structured section for ${m.title} (${finalTitle}).`,
+            `Tip: Paste the video's chapters or transcript to generate exact timestamps.`
           ],
           quiz: [{
-            q: `Checkpoint for ${m.title}: What is the most effective way to retain this lesson?`,
-            options: ['Pin timestamped notes & review key moments', 'Watch passively without testing', 'Skip quizzes', 'Ignore examples'],
+            q: `Checkpoint for ${m.title}: How can you jump back to key moments later?`,
+            options: ['Pin timestamped notes inside Pinned Notes', 'Search manually every time', 'Skip quizzes', 'None of the above'],
             correct: 0,
             explainTimeSec: m.sec,
             explainLabel: formatSec(m.sec)
@@ -723,12 +800,12 @@
       saveState();
 
       btn.disabled = false;
-      btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i> Generate Course';
+      btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i> Analyze &amp; Build Course';
       document.getElementById('yt-url-input').value = '';
       document.getElementById('yt-title-input').value = '';
       document.getElementById('yt-chapters-input').value = '';
 
-      showToast('Course created from your link!');
+      showToast(`Course built with ${lessons.length} timestamped lessons!`);
       switchView('player');
     }
 
@@ -740,7 +817,7 @@
       }
       saveState();
       renderCourseGrid();
-      showToast('Course removed from your library');
+      showToast('Course removed from library');
     }
 
     function renderCourseGrid() {
@@ -818,7 +895,7 @@
       switchView('player');
     }
 
-    // ---------- STUDIO PLAYER ----------
+    // ---------- STUDIO PLAYER (YOUTUBE.COM EMBED FOR PREMIUM AD-FREE + INSTANT SEEK) ----------
     function getActiveCourse() {
       return state.courses.find(c => c.id === state.activeCourseId) || state.courses[0] || null;
     }
@@ -828,16 +905,47 @@
       return course.lessons.find(l => l.id === state.activeLessonId) || course.lessons[0];
     }
 
-    function setIframeTime(course, sec, autoplay = false) {
-      const iframe = document.getElementById('yt-iframe');
-      const auto = autoplay ? 1 : 0;
-      let targetSrc = '';
-      if (course.youtubeId) {
-        targetSrc = `https://www.youtube-nocookie.com/embed/${course.youtubeId}?start=${sec}&autoplay=${auto}&rel=0`;
-      } else if (course.listId) {
-        targetSrc = `https://www.youtube-nocookie.com/embed/videoseries?list=${course.listId}&autoplay=${auto}`;
+    function mountYouTubePlayer(course, sec, autoplay = false) {
+      const host = document.getElementById('yt-player-host');
+      if (!host || !course) return;
+
+      // If same video is already mounted with YT.Player, seek effortlessly without reloading!
+      if (ytPlayer && loadedVideoId === course.youtubeId && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(sec, true);
+        if (autoplay && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+        return;
       }
-      if (targetSrc && iframe.src !== targetSrc) iframe.src = targetSrc;
+
+      if (ytApiReady && window.YT && window.YT.Player && course.youtubeId) {
+        if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+          try { ytPlayer.destroy(); } catch (e) {}
+        }
+        host.innerHTML = '<div id="yt-api-target" class="w-full h-full"></div>';
+        loadedVideoId = course.youtubeId;
+        ytPlayer = new YT.Player('yt-api-target', {
+          videoId: course.youtubeId,
+          host: 'https://www.youtube.com',
+          playerVars: {
+            start: sec,
+            autoplay: autoplay ? 1 : 0,
+            rel: 0,
+            modestbranding: 1
+          }
+        });
+      } else {
+        // Fallback standard youtube.com embed (preserves YouTube Premium session cookies)
+        loadedVideoId = course.youtubeId || course.listId;
+        const src = course.youtubeId
+          ? `https://www.youtube.com/embed/${course.youtubeId}?start=${sec}&autoplay=${autoplay ? 1 : 0}&rel=0&enablejsapi=1`
+          : `https://www.youtube.com/embed/videoseries?list=${course.listId}&autoplay=${autoplay ? 1 : 0}`;
+        host.innerHTML = `<iframe class="w-full h-full" src="${src}" title="YouTube course player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+    }
+
+    function jumpVideo(sec) {
+      const course = getActiveCourse();
+      if (!course) return;
+      mountYouTubePlayer(course, sec, true);
     }
 
     function renderPlayerView() {
@@ -881,7 +989,7 @@
         b.classList.toggle('shadow-sm', isCurrent);
       });
 
-      setIframeTime(course, lesson.startSec, false);
+      mountYouTubePlayer(course, lesson.startSec, false);
       document.getElementById('active-lesson-time').textContent = formatSec(lesson.startSec);
       document.getElementById('active-lesson-title').textContent = lesson.title;
 
@@ -941,6 +1049,25 @@
       state.activeLessonId = lessonId;
       saveState();
       renderPlayerView();
+      const course = getActiveCourse();
+      const lesson = getActiveLesson(course);
+      if (lesson) jumpVideo(lesson.startSec);
+    }
+
+    function prevLesson() {
+      const course = getActiveCourse();
+      if (!course) return;
+      const active = course.lessons.filter(l => !state.skippedLessons[l.id]);
+      const idx = active.findIndex(l => l.id === state.activeLessonId);
+      if (idx > 0) selectLesson(active[idx - 1].id);
+    }
+
+    function nextLesson() {
+      const course = getActiveCourse();
+      if (!course) return;
+      const active = course.lessons.filter(l => !state.skippedLessons[l.id]);
+      const idx = active.findIndex(l => l.id === state.activeLessonId);
+      if (idx >= 0 && idx < active.length - 1) selectLesson(active[idx + 1].id);
     }
 
     function setDailyPace(mins) {
@@ -982,7 +1109,7 @@
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-sm sm:text-base">${lesson.title}</h4>
             <button onclick="jumpVideo(${lesson.startSec})" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
-              <i data-lucide="play" class="w-3 h-3"></i> Play from ${formatSec(lesson.startSec)}
+              <i data-lucide="play" class="w-3 h-3"></i> Jump to ${formatSec(lesson.startSec)}
             </button>
           </div>
           <ul class="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
@@ -1054,11 +1181,6 @@
         `).join('');
 
       lucide.createIcons();
-    }
-
-    function jumpVideo(sec) {
-      const course = getActiveCourse();
-      if (course) setIframeTime(course, sec, true);
     }
 
     function answerQuiz(lessonId, qIdx, oIdx) {
