@@ -151,14 +151,15 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <button type="button" onclick="toggleAdvancedCreate()" class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors font-medium">
-                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                <span>Paste chapters / transcript for exact timestamps &amp; titles</span>
-              </button>
-            </div>
-
             <div id="advanced-create-fields" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-medium text-zinc-500 dark:text-zinc-400">Quick Length:</span>
+                <button type="button" onclick="setCreateHours(6)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 font-medium">6h</button>
+                <button type="button" onclick="setCreateHours(12)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 font-medium">12h</button>
+                <button type="button" onclick="setCreateHours(24)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 font-medium">24h</button>
+                <button type="button" onclick="setCreateHours(60)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 font-medium">60h</button>
+                <span class="text-[11px] text-zinc-400">(or leave blank to auto-detect on play)</span>
+              </div>
               <div>
                 <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Course Title (auto-fetched from YouTube if blank)</label>
                 <input id="yt-title-input" type="text" placeholder="Auto-detected from YouTube link" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
@@ -320,6 +321,7 @@
                 <h3 class="font-bold text-sm">Day-by-Day Study Plan</h3>
                 <p id="plan-summary-text" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
               </div>
+              <button onclick="openSetDurationModal()" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Edit Length</button>
               <button onclick="resetSkippedLessons()" id="reset-skip-btn" class="hidden text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Restore skipped</button>
             </div>
             <div id="day-plan-container" class="space-y-4 overflow-y-auto custom-scroll pr-1 flex-1"></div>
@@ -747,8 +749,8 @@
     }
 
     // ---------- COURSE CREATION ----------
-    function toggleAdvancedCreate() {
-      document.getElementById('advanced-create-fields').classList.toggle('hidden');
+    function setCreateHours(h) {
+      document.getElementById('yt-hours-input').value = h;
     }
 
     async function handleCreateCourse(e) {
@@ -948,6 +950,16 @@
           events: {
             onReady: function (ev) {
               syncFullVideoDuration(course, ev.target);
+              let tries = 0;
+              clearInterval(window._durPoll);
+              window._durPoll = setInterval(() => {
+                tries++;
+                if (course.durationSynced || tries > 10) {
+                  clearInterval(window._durPoll);
+                  return;
+                }
+                syncFullVideoDuration(course, ev.target);
+              }, 1200);
             },
             onStateChange: function (ev) {
               syncFullVideoDuration(course, ev.target);
