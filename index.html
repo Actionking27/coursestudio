@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseStudio — Private YouTube Course Workspace</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- PRIVATE ACCESS GATE (Shown when locked without valid #key=) -->
+  <div id="access-gate" class="hidden fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 shadow-xl space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight">Private Workspace</h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">CourseStudio · Personal Access Required</p>
+        </div>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        This workspace is restricted. Open it using your custom private link or enter your personal access key below.
+      </p>
+      <form onsubmit="unlockWithKey(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Access Key</label>
+          <input id="gate-key-input" type="password" required placeholder="Enter your private access key" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100" />
+        </div>
+        <p id="gate-error" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium">Invalid access key. Please check your custom link or key.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold hover:opacity-90 transition-opacity">
+          Unlock Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="switchView('explore')" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center">
+          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-base tracking-tight">CourseStudio</span>
+            <span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">Private</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
+        <button data-nav="explore" onclick="switchView('explore')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> My Courses
+        </button>
+        <button data-nav="player" onclick="switchView('player')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i> Studio Player
+        </button>
+        <button data-nav="roadmaps" onclick="switchView('roadmaps')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="git-branch" class="w-3.5 h-3.5"></i> Roadmaps
+        </button>
+        <button data-nav="access" onclick="switchView('access')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Private Access
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="copyPrivateLink()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+          <i data-lucide="link-2" class="w-3.5 h-3.5"></i> Copy Private Link
+        </button>
+        <button onclick="lockWorkspace()" title="Lock workspace" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+          <i id="theme-icon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-2 space-y-1">
+      <button data-nav="explore" onclick="switchView('explore'); toggleMobileMenu()" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i> My Courses
+      </button>
+      <button data-nav="player" onclick="switchView('player'); toggleMobileMenu()" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="monitor-play" class="w-4 h-4"></i> Studio Player
+      </button>
+      <button data-nav="roadmaps" onclick="switchView('roadmaps'); toggleMobileMenu()" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="git-branch" class="w-4 h-4"></i> Roadmaps
+      </button>
+      <button data-nav="access" onclick="switchView('access'); toggleMobileMenu()" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4"></i> Private Access
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- VIEW 1: MY COURSES & URL CONVERTER -->
+    <section id="view-explore" class="space-y-8">
+      <!-- Clean Executive URL Converter Card -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="max-w-3xl space-y-5">
+          <div class="space-y-1.5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">YouTube to Structured Course</p>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Convert any YouTube link into a structured course.</h1>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              Only the links you paste appear in your private library. Each course includes structured lessons, study notes, timestamp-linked quizzes, a placement test, and a daily study plan.
+            </p>
+          </div>
+
+          <form onsubmit="handleCreateCourse(event)" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="youtube" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="yt-url-input" type="text" required placeholder="Paste YouTube video or playlist URL (e.g. https://www.youtube.com/watch?v=...)" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              </div>
+              <button type="submit" id="create-course-btn" class="px-5 py-2.5 rounded-xl bg-zinc-900 dark:bg-indigo-600 hover:bg-zinc-800 dark:hover:bg-indigo-500 font-semibold text-sm text-white flex items-center justify-center gap-2 shrink-0 transition-colors">
+                <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Course
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <button type="button" onclick="toggleAdvancedCreate()" class="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors font-medium">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Customize title, chapters/timestamps &amp; daily pace</span>
+              </button>
+            </div>
+
+            <div id="advanced-create-fields" class="hidden pt-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Course Title (auto-fetched if blank)</label>
+                <input id="yt-title-input" type="text" placeholder="e.g. System Design Masterclass" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Daily Study Pace</label>
+                <select id="yt-pace-input" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                  <option value="30">30 min / day</option>
+                  <option value="60" selected>60 min / day</option>
+                  <option value="90">90 min / day</option>
+                  <option value="120">120 min / day</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">YouTube Chapters / Timestamps (optional — one per line, e.g. <code class="font-mono text-indigo-600 dark:text-indigo-400">00:00 Introduction</code>)</label>
+                <textarea id="yt-chapters-input" rows="3" placeholder="00:00 Introduction &amp; Setup&#10;14:20 Core Concepts&#10;32:10 Practical Implementation&#10;55:00 Review &amp; Summary" class="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Private Course Library (Only User-Pasted Links) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Your Courses</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Courses generated from your pasted YouTube links.</p>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="course-search" oninput="renderCourseGrid()" type="text" placeholder="Search your courses..." class="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div id="course-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: STUDIO PLAYER -->
+    <section id="view-player" class="hidden space-y-6">
+      <div id="player-empty-state" class="hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-12 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 mx-auto flex items-center justify-center text-zinc-500">
+          <i data-lucide="youtube" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-bold text-lg">No course selected yet</h3>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">Paste a YouTube video or playlist link on the My Courses tab to generate your first structured course.</p>
+        </div>
+        <button onclick="switchView('explore')" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-indigo-600 text-white text-sm font-semibold">
+          Paste a YouTube Link
+        </button>
+      </div>
+
+      <div id="player-active-shell" class="space-y-6">
+        <!-- Top Course Header Bar -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button onclick="switchView('explore')" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> My Courses
+              </button>
+              <span class="text-zinc-300 dark:text-zinc-700">/</span>
+              <span id="player-creator" class="font-medium text-zinc-500 dark:text-zinc-400"></span>
+            </div>
+            <h2 id="player-course-title" class="text-lg sm:text-xl font-bold tracking-tight"></h2>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 pt-1">
+              <span id="player-duration-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 font-medium"></span>
+              <span id="player-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
+              <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 px-2">Daily Pace:</span>
+              <button onclick="setDailyPace(30)" data-pace="30" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">30m</button>
+              <button onclick="setDailyPace(60)" data-pace="60" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">60m</button>
+              <button onclick="setDailyPace(90)" data-pace="90" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">90m</button>
+              <button onclick="setDailyPace(120)" data-pace="120" class="pace-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">120m</button>
+            </div>
+            <button onclick="openPlacementModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> Placement Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Studio Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 space-y-5">
+            <!-- Distraction-Free Video Player -->
+            <div class="bg-black rounded-2xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-800">
+              <div class="aspect-video w-full relative">
+                <iframe id="yt-iframe" class="w-full h-full" src="" title="YouTube course lesson player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+              <div class="bg-zinc-900 text-zinc-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono font-medium shrink-0" id="active-lesson-time">0:00</span>
+                  <span class="font-medium truncate" id="active-lesson-title">Select a lesson</span>
+                </div>
+                <button onclick="toggleLessonComplete()" id="mark-complete-btn" class="px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span>Mark Complete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Lesson Content Tabs -->
+            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
+              <div class="flex border-b border-zinc-200 dark:border-zinc-800 px-5 pt-2 gap-6 overflow-x-auto">
+                <button onclick="switchLessonTab('notes')" data-ltab="notes" class="ltab-btn pb-3 pt-2 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                  <i data-lucide="book-open" class="w-4 h-4"></i> Study Notes
+                </button>
+                <button onclick="switchLessonTab('quiz')" data-ltab="quiz" class="ltab-btn pb-3 pt-2 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                  <i data-lucide="help-circle" class="w-4 h-4"></i> Lesson Quiz
+                </button>
+                <button onclick="switchLessonTab('pinned')" data-ltab="pinned" class="ltab-btn pb-3 pt-2 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                  <i data-lucide="pin" class="w-4 h-4"></i> Pinned Notes <span id="pinned-count-badge" class="text-[11px] px-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800">0</span>
+                </button>
+              </div>
+
+              <div class="p-5 sm:p-6">
+                <div id="ltab-notes" class="space-y-4"></div>
+                <div id="ltab-quiz" class="hidden space-y-5"></div>
+                <div id="ltab-pinned" class="hidden space-y-4">
+                  <form onsubmit="addPinnedNote(event)" class="flex flex-col sm:flex-row gap-2">
+                    <input id="pin-time-input" type="text" placeholder="Time (e.g. 3:12)" pattern="^\d{1,2}:\d{2}$" title="Format MM:SS (e.g. 3:12)" class="sm:w-28 px-3 py-2 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <input id="pin-text-input" type="text" required placeholder="Write a note pinned to this timestamp..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-indigo-600 text-white text-xs font-semibold shrink-0">Pin Note</button>
+                  </form>
+                  <div id="pinned-notes-list" class="space-y-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Day-by-Day Plan -->
+          <aside class="lg:col-span-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 lg:sticky lg:top-20 max-h-[82vh] flex flex-col">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-sm">Day-by-Day Study Plan</h3>
+                <p id="plan-summary-text" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+              </div>
+              <button onclick="resetSkippedLessons()" id="reset-skip-btn" class="hidden text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Restore skipped</button>
+            </div>
+            <div id="day-plan-container" class="space-y-4 overflow-y-auto custom-scroll pr-1 flex-1"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ROADMAPS -->
+    <section id="view-roadmaps" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Learning Roadmaps</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Chain your pasted YouTube courses into a sequential learning path.</p>
+        </div>
+        <button onclick="createNewRoadmap()" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i> New Roadmap
+        </button>
+      </div>
+      <div id="roadmaps-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- VIEW 4: PRIVATE ACCESS & CUSTOM LINK SETTINGS -->
+    <section id="view-access" class="hidden space-y-6">
+      <div class="max-w-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Private Workspace Security</p>
+          <h2 class="text-2xl font-bold tracking-tight">Your Custom Access Link &amp; Key</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Control access to this workspace using a private access key. When Private Lock is enabled, anyone opening the file without your custom link (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">#key=...</code>) is stopped at the access gate.
+          </p>
+        </div>
+
+        <!-- Custom Link Display -->
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+          <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Your Personal Access Link</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="private-link-display" type="text" readonly class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300" />
+            <button onclick="copyPrivateLink()" class="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-indigo-600 text-white text-xs font-semibold shrink-0 flex items-center justify-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Set Custom Key -->
+        <form onsubmit="updateAccessKey(event)" class="space-y-3">
+          <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Customize Your Secret Key</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="custom-key-input" type="text" required minlength="4" placeholder="Enter a custom secret key (min 4 chars)" class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold shrink-0">Save Key</button>
+            <button type="button" onclick="regenerateKey()" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold shrink-0">Regenerate</button>
+          </div>
+        </form>
+
+        <!-- Lock Toggle & Backup -->
+        <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+          <label class="flex items-center gap-2.5 cursor-pointer text-sm font-medium">
+            <input id="lock-enabled-checkbox" type="checkbox" onchange="toggleLockOnOpen()" class="w-4 h-4 accent-indigo-600 rounded" />
+            <span>Require private key when opening without custom link</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button onclick="exportWorkspace()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Backup
+            </button>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Backup
+              <input type="file" accept=".json" onchange="importWorkspace(event)" class="hidden" />
+            </label>
+            <button onclick="lockWorkspace()" class="px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Test Lock Gate
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Placement Test Modal -->
+  <div id="placement-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">2-Minute Placement Test</span>
+          <h3 class="text-lg font-bold mt-0.5">Skip lessons you already know</h3>
+        </div>
+        <button onclick="closePlacementModal()" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="placement-questions-container" class="space-y-4"></div>
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+        <button onclick="closePlacementModal()" class="px-4 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
+        <button onclick="submitPlacementTest()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Apply Results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    function generateSecretKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+      let out = 'cs_';
+      for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    let state = {
+      view: 'explore',
+      dark: false,
+      accessKey: generateSecretKey(),
+      lockOnOpen: false,
+      courses: [],
+      roadmaps: [],
+      activeCourseId: null,
+      activeLessonId: null,
+      activeLessonTab: 'notes',
+      dailyPaceMinutes: 60,
+      completedLessons: {},
+      skippedLessons: {},
+      quizAnswers: {},
+      pinnedNotes: {}
+    };
+
+    let sessionUnlocked = true;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('coursestudio_private_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+
+      // Check URL hash for #key=<accessKey>
+      const hash = window.location.hash || '';
+      const match = hash.match(/key=([^&]+)/);
+      if (match && decodeURIComponent(match[1]) === state.accessKey) {
+        sessionUnlocked = true;
+      } else if (state.lockOnOpen) {
+        sessionUnlocked = false;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('coursestudio_private_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ---------- ACCESS GATE ----------
+    function renderAccessGate() {
+      document.getElementById('access-gate').classList.toggle('hidden', sessionUnlocked);
+      lucide.createIcons();
+    }
+
+    function unlockWithKey(e) {
+      e.preventDefault();
+      const val = document.getElementById('gate-key-input').value.trim();
+      if (val === state.accessKey) {
+        sessionUnlocked = true;
+        document.getElementById('gate-error').classList.add('hidden');
+        document.getElementById('gate-key-input').value = '';
+        renderAccessGate();
+        showToast('Workspace unlocked');
+      } else {
+        document.getElementById('gate-error').classList.remove('hidden');
+      }
+    }
+
+    function lockWorkspace() {
+      sessionUnlocked = false;
+      renderAccessGate();
+    }
+
+    function getPrivateLink() {
+      const base = window.location.href.split('#')[0];
+      return `${base}#key=${encodeURIComponent(state.accessKey)}`;
+    }
+
+    function copyPrivateLink() {
+      const link = getPrivateLink();
+      try {
+        navigator.clipboard.writeText(link);
+      } catch (e) {
+        const el = document.createElement('textarea');
+        el.value = link;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      }
+      showToast('Private access link copied!');
+    }
+
+    function renderAccessView() {
+      document.getElementById('private-link-display').value = getPrivateLink();
+      document.getElementById('custom-key-input').value = state.accessKey;
+      document.getElementById('lock-enabled-checkbox').checked = !!state.lockOnOpen;
+    }
+
+    function updateAccessKey(e) {
+      e.preventDefault();
+      const newKey = document.getElementById('custom-key-input').value.trim();
+      if (newKey.length < 4) return;
+      state.accessKey = newKey;
+      saveState();
+      renderAccessView();
+      showToast('Custom access key updated!');
+    }
+
+    function regenerateKey() {
+      state.accessKey = generateSecretKey();
+      saveState();
+      renderAccessView();
+      showToast('New private key generated!');
+    }
+
+    function toggleLockOnOpen() {
+      state.lockOnOpen = document.getElementById('lock-enabled-checkbox').checked;
+      saveState();
+      showToast(state.lockOnOpen ? 'Private Lock enabled on open' : 'Private Lock disabled on open');
+    }
+
+    // ---------- HELPERS ----------
+    function formatDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h}h ${m.toString().padStart(2, '0')}m` : `${m}m`;
+    }
+
+    function formatSec(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function parseTimeToSec(str) {
+      const parts = str.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return 0;
+    }
+
+    function extractYouTubeInfo(url) {
+      let videoId = null;
+      let listId = null;
+      try {
+        const u = new URL(url.startsWith('http') ? url : 'https://' + url);
+        if (u.hostname.includes('youtu.be')) {
+          videoId = u.pathname.slice(1).split('/')[0];
+        } else {
+          videoId = u.searchParams.get('v');
+          listId = u.searchParams.get('list');
+        }
+      } catch (e) {}
+      return { videoId, listId };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ---------- THEME & NAVIGATION ----------
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', state.dark ? 'sun' : 'moon');
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      saveState();
+      applyTheme();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      ['explore', 'player', 'roadmaps', 'access'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-zinc-800', active);
+        btn.classList.toggle('text-zinc-900', active);
+        btn.classList.toggle('dark:text-zinc-100', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-zinc-500', !active);
+        btn.classList.toggle('dark:text-zinc-400', !active);
+      });
+      if (viewName === 'explore') renderCourseGrid();
+      if (viewName === 'player') renderPlayerView();
+      if (viewName === 'roadmaps') renderRoadmapsView();
+      if (viewName === 'access') renderAccessView();
+      saveState();
+      lucide.createIcons();
+    }
+
+    // ---------- COURSE CREATION (ONLY PASTED LINKS) ----------
+    function toggleAdvancedCreate() {
+      document.getElementById('advanced-create-fields').classList.toggle('hidden');
+    }
+
+    async function handleCreateCourse(e) {
+      e.preventDefault();
+      const urlVal = document.getElementById('yt-url-input').value.trim();
+      const customTitle = document.getElementById('yt-title-input').value.trim();
+      const paceVal = parseInt(document.getElementById('yt-pace-input').value, 10) || 60;
+      const chaptersRaw = document.getElementById('yt-chapters-input').value.trim();
+
+      const { videoId, listId } = extractYouTubeInfo(urlVal);
+      if (!videoId && !listId) {
+        showToast('Please paste a valid YouTube video or playlist URL.');
+        return;
+      }
+
+      const btn = document.getElementById('create-course-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Building...';
+      lucide.createIcons();
+
+      let fetchedTitle = customTitle;
+      let fetchedCreator = 'YouTube Creator';
+      if (!fetchedTitle && videoId) {
+        try {
+          const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+          if (res.ok) {
+            const data = await res.json();
+            fetchedTitle = data.title || '';
+            fetchedCreator = data.author_name || 'YouTube Creator';
+          }
+        } catch (err) {}
+      }
+
+      const finalTitle = fetchedTitle || (listId ? `YouTube Playlist (${listId.slice(0, 8)})` : `YouTube Course (${videoId})`);
+      let lessons = [];
+
+      if (chaptersRaw) {
+        const lines = chaptersRaw.split('\n').map(l => l.trim()).filter(Boolean);
+        lines.forEach((line, idx) => {
+          const match = line.match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$/);
+          const startSec = match ? parseTimeToSec(match[1]) : idx * 900;
+          const title = match ? match[2] : line;
+          lessons.push({
+            id: `l_${Date.now()}_${idx}`,
+            title,
+            startSec,
+            durationMin: 30,
+            notes: [
+              `Study focus for "${title}".`,
+              `Pin key takeaways with timestamps while watching.`
+            ],
+            quiz: [{
+              q: `Which topic is covered in "${title}"?`,
+              options: [title, 'Unrelated topic', 'None of the above', 'Skip section'],
+              correct: 0,
+              explainTimeSec: startSec,
+              explainLabel: formatSec(startSec)
+            }]
+          });
+        });
+      } else {
+        const modules = [
+          { title: '1. Core Foundations & Overview', dur: 35, sec: 0 },
+          { title: '2. Key Concepts & Mental Models', dur: 45, sec: 600 },
+          { title: '3. Practical Walkthrough', dur: 55, sec: 1800 },
+          { title: '4. Deep Dive & Review', dur: 40, sec: 3000 }
+        ];
+        lessons = modules.map((m, idx) => ({
+          id: `l_${Date.now()}_${idx}`,
+          title: m.title,
+          startSec: m.sec,
+          durationMin: m.dur,
+          notes: [
+            `Structured lesson notes for ${m.title} (${finalTitle}).`,
+            `Use Pinned Notes to bookmark exact timestamps as you learn.`
+          ],
+          quiz: [{
+            q: `Checkpoint for ${m.title}: What is the most effective way to retain this lesson?`,
+            options: ['Pin timestamped notes & review key moments', 'Watch passively without testing', 'Skip quizzes', 'Ignore examples'],
+            correct: 0,
+            explainTimeSec: m.sec,
+            explainLabel: formatSec(m.sec)
+          }]
+        }));
+      }
+
+      const newCourse = {
+        id: 'course_' + Date.now(),
+        title: finalTitle,
+        creator: fetchedCreator,
+        sourceUrl: urlVal,
+        youtubeId: videoId || '',
+        listId: listId || null,
+        totalMinutes: lessons.reduce((a, b) => a + b.durationMin, 0),
+        lessons
+      };
+
+      state.courses.unshift(newCourse);
+      state.activeCourseId = newCourse.id;
+      state.activeLessonId = newCourse.lessons[0].id;
+      state.dailyPaceMinutes = paceVal;
+      saveState();
+
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i> Generate Course';
+      document.getElementById('yt-url-input').value = '';
+      document.getElementById('yt-title-input').value = '';
+      document.getElementById('yt-chapters-input').value = '';
+
+      showToast('Course created from your link!');
+      switchView('player');
+    }
+
+    function deleteCourse(courseId) {
+      state.courses = state.courses.filter(c => c.id !== courseId);
+      if (state.activeCourseId === courseId) {
+        state.activeCourseId = state.courses[0]?.id || null;
+        state.activeLessonId = state.courses[0]?.lessons[0]?.id || null;
+      }
+      saveState();
+      renderCourseGrid();
+      showToast('Course removed from your library');
+    }
+
+    function renderCourseGrid() {
+      const q = (document.getElementById('course-search')?.value || '').toLowerCase();
+      const grid = document.getElementById('course-grid');
+      const filtered = state.courses.filter(c =>
+        c.title.toLowerCase().includes(q) || c.creator.toLowerCase().includes(q)
+      );
+
+      if (state.courses.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-2">
+            <p class="text-sm font-semibold">Your private course library is empty</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Paste any YouTube video or playlist link above to turn it into a structured course.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-zinc-500">No courses match "${q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const activeLessons = c.lessons.filter(l => !state.skippedLessons[l.id]);
+        const remainingMin = activeLessons.reduce((acc, l) => acc + l.durationMin, 0);
+        const doneCount = activeLessons.filter(l => state.completedLessons[l.id]).length;
+        const pct = activeLessons.length ? Math.round((doneCount / activeLessons.length) * 100) : 0;
+        const days = Math.max(1, Math.ceil(remainingMin / state.dailyPaceMinutes));
+
+        return `
+          <div class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+            <div class="aspect-video bg-zinc-200 dark:bg-zinc-800 relative overflow-hidden">
+              ${c.youtubeId ? `<img src="https://i.ytimg.com/vi/${c.youtubeId}/hqdefault.jpg" alt="${c.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent"></div>
+              <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-950/80 text-white">${formatDuration(remainingMin)} · ${days}d</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <p class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate">${c.creator}</p>
+                  <button onclick="deleteCourse('${c.id}')" title="Remove course" class="text-zinc-400 hover:text-rose-500 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <h3 class="font-bold text-sm leading-snug line-clamp-2">${c.title}</h3>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span>${activeLessons.length} lessons</span>
+                  <span>${pct}% complete</span>
+                </div>
+                <div class="h-1.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <button onclick="openCourse('${c.id}')" class="w-full py-2 rounded-xl bg-zinc-900 dark:bg-indigo-600 hover:opacity-90 text-white text-xs font-semibold transition-opacity">
+                  Open Studio
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openCourse(courseId) {
+      state.activeCourseId = courseId;
+      const course = state.courses.find(c => c.id === courseId);
+      if (course) {
+        const firstActive = course.lessons.find(l => !state.skippedLessons[l.id]) || course.lessons[0];
+        state.activeLessonId = firstActive.id;
+      }
+      switchView('player');
+    }
+
+    // ---------- STUDIO PLAYER ----------
+    function getActiveCourse() {
+      return state.courses.find(c => c.id === state.activeCourseId) || state.courses[0] || null;
+    }
+
+    function getActiveLesson(course) {
+      if (!course) return null;
+      return course.lessons.find(l => l.id === state.activeLessonId) || course.lessons[0];
+    }
+
+    function setIframeTime(course, sec, autoplay = false) {
+      const iframe = document.getElementById('yt-iframe');
+      const auto = autoplay ? 1 : 0;
+      let targetSrc = '';
+      if (course.youtubeId) {
+        targetSrc = `https://www.youtube-nocookie.com/embed/${course.youtubeId}?start=${sec}&autoplay=${auto}&rel=0`;
+      } else if (course.listId) {
+        targetSrc = `https://www.youtube-nocookie.com/embed/videoseries?list=${course.listId}&autoplay=${auto}`;
+      }
+      if (targetSrc && iframe.src !== targetSrc) iframe.src = targetSrc;
+    }
+
+    function renderPlayerView() {
+      const course = getActiveCourse();
+      const emptyEl = document.getElementById('player-empty-state');
+      const shellEl = document.getElementById('player-active-shell');
+
+      if (!course) {
+        emptyEl.classList.remove('hidden');
+        shellEl.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      shellEl.classList.remove('hidden');
+
+      const lesson = getActiveLesson(course);
+      document.getElementById('player-creator').textContent = course.creator;
+      document.getElementById('player-course-title').textContent = course.title;
+
+      const totalMin = course.lessons.reduce((a, b) => a + b.durationMin, 0);
+      const activeLessons = course.lessons.filter(l => !state.skippedLessons[l.id]);
+      const activeMin = activeLessons.reduce((a, b) => a + b.durationMin, 0);
+      const doneCount = activeLessons.filter(l => state.completedLessons[l.id]).length;
+      const skippedCount = course.lessons.length - activeLessons.length;
+
+      document.getElementById('player-duration-badge').innerHTML = skippedCount > 0
+        ? `<span class="line-through text-zinc-400 mr-1">${formatDuration(totalMin)}</span> → <strong class="text-indigo-600 dark:text-indigo-400 ml-1">${formatDuration(activeMin)}</strong>`
+        : `${formatDuration(totalMin)} total`;
+
+      document.getElementById('player-progress-badge').textContent = `${doneCount}/${activeLessons.length} lessons done`;
+      document.getElementById('reset-skip-btn').classList.toggle('hidden', skippedCount === 0);
+
+      document.querySelectorAll('.pace-btn').forEach(b => {
+        const isCurrent = parseInt(b.dataset.pace, 10) === state.dailyPaceMinutes;
+        b.classList.toggle('bg-white', isCurrent);
+        b.classList.toggle('dark:bg-zinc-900', isCurrent);
+        b.classList.toggle('text-indigo-600', isCurrent);
+        b.classList.toggle('dark:text-indigo-400', isCurrent);
+        b.classList.toggle('shadow-sm', isCurrent);
+      });
+
+      setIframeTime(course, lesson.startSec, false);
+      document.getElementById('active-lesson-time').textContent = formatSec(lesson.startSec);
+      document.getElementById('active-lesson-title').textContent = lesson.title;
+
+      const isDone = !!state.completedLessons[lesson.id];
+      const markBtn = document.getElementById('mark-complete-btn');
+      markBtn.className = isDone
+        ? 'px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 bg-emerald-600 text-white'
+        : 'px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200';
+      markBtn.querySelector('span').textContent = isDone ? 'Completed' : 'Mark Complete';
+
+      renderDayPlan(course, activeLessons);
+      renderLessonTabs(course, lesson);
+    }
+
+    function renderDayPlan(course, activeLessons) {
+      const container = document.getElementById('day-plan-container');
+      const days = [];
+      let currentDay = { dayNum: 1, mins: 0, items: [] };
+
+      activeLessons.forEach(l => {
+        if (currentDay.items.length > 0 && currentDay.mins + l.durationMin > state.dailyPaceMinutes) {
+          days.push(currentDay);
+          currentDay = { dayNum: days.length + 1, mins: 0, items: [] };
+        }
+        currentDay.items.push(l);
+        currentDay.mins += l.durationMin;
+      });
+      if (currentDay.items.length > 0) days.push(currentDay);
+
+      document.getElementById('plan-summary-text').textContent = `${days.length} day plan · ${state.dailyPaceMinutes}m/day`;
+
+      container.innerHTML = days.map(d => `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider px-1">
+            <span>Day ${d.dayNum}</span>
+            <span>${d.mins} min</span>
+          </div>
+          ${d.items.map(l => {
+            const active = l.id === state.activeLessonId;
+            const done = !!state.completedLessons[l.id];
+            return `
+              <button onclick="selectLesson('${l.id}')" class="w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${active ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700' : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300'}">
+                <i data-lucide="${done ? 'check-circle-2' : 'play-circle'}" class="w-4 h-4 shrink-0 mt-0.5 ${done ? 'text-emerald-500' : active ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-400'}"></i>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold leading-snug ${done ? 'line-through text-zinc-400' : ''}">${l.title}</div>
+                  <div class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">${formatSec(l.startSec)} · ${l.durationMin}m</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectLesson(lessonId) {
+      state.activeLessonId = lessonId;
+      saveState();
+      renderPlayerView();
+    }
+
+    function setDailyPace(mins) {
+      state.dailyPaceMinutes = mins;
+      saveState();
+      renderPlayerView();
+      showToast(`Daily pace set to ${mins} min/day`);
+    }
+
+    function toggleLessonComplete() {
+      const course = getActiveCourse();
+      const lesson = getActiveLesson(course);
+      if (!lesson) return;
+      state.completedLessons[lesson.id] = !state.completedLessons[lesson.id];
+      saveState();
+      renderPlayerView();
+    }
+
+    function switchLessonTab(tab) {
+      state.activeLessonTab = tab;
+      ['notes', 'quiz', 'pinned'].forEach(t => {
+        document.getElementById(`ltab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.ltab-btn').forEach(b => {
+        const active = b.dataset.ltab === tab;
+        b.classList.toggle('border-indigo-600', active);
+        b.classList.toggle('text-indigo-600', active);
+        b.classList.toggle('dark:text-indigo-400', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-zinc-500', !active);
+      });
+    }
+
+    function renderLessonTabs(course, lesson) {
+      switchLessonTab(state.activeLessonTab);
+
+      document.getElementById('ltab-notes').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm sm:text-base">${lesson.title}</h4>
+            <button onclick="jumpVideo(${lesson.startSec})" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+              <i data-lucide="play" class="w-3 h-3"></i> Play from ${formatSec(lesson.startSec)}
+            </button>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+            ${lesson.notes.map(n => `
+              <li class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800">
+                <i data-lucide="check" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                <span>${n}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+
+      const quizEl = document.getElementById('ltab-quiz');
+      quizEl.innerHTML = lesson.quiz.map((qObj, qIdx) => {
+        const key = `${lesson.id}_${qIdx}`;
+        const chosen = state.quizAnswers[key];
+        const hasAnswered = chosen !== undefined;
+        const isCorrect = chosen === qObj.correct;
+
+        return `
+          <div class="space-y-3">
+            <p class="font-semibold text-sm">${qIdx + 1}. ${qObj.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${qObj.options.map((opt, oIdx) => {
+                let cls = 'border-zinc-200 dark:border-zinc-800 hover:border-indigo-400';
+                if (hasAnswered) {
+                  if (oIdx === qObj.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200';
+                  else if (oIdx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200';
+                }
+                return `
+                  <button onclick="answerQuiz('${lesson.id}', ${qIdx}, ${oIdx})" class="text-left p-3 rounded-xl border text-xs sm:text-sm font-medium transition-all ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${hasAnswered && !isCorrect ? `
+              <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-rose-700 dark:text-rose-300 font-medium">Review the exact moment that explains this concept.</span>
+                <button onclick="jumpVideo(${qObj.explainTimeSec})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold flex items-center gap-1.5">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Replay ${qObj.explainLabel}
+                </button>
+              </div>
+            ` : hasAnswered && isCorrect ? `
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                Correct! Concept verified.
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const pins = state.pinnedNotes[lesson.id] || [];
+      document.getElementById('pinned-count-badge').textContent = pins.length;
+      const listEl = document.getElementById('pinned-notes-list');
+      listEl.innerHTML = pins.length === 0
+        ? `<p class="text-xs text-zinc-500">No pinned notes yet. Add a timestamp and note above.</p>`
+        : pins.map((p, idx) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800">
+            <button onclick="jumpVideo(${p.timeSec})" class="flex items-center gap-2.5 text-left group min-w-0 flex-1">
+              <span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-semibold shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">${p.timeLabel}</span>
+              <span class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 truncate">${p.text}</span>
+            </button>
+            <button onclick="deletePinnedNote('${lesson.id}', ${idx})" class="p-1 text-zinc-400 hover:text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+
+      lucide.createIcons();
+    }
+
+    function jumpVideo(sec) {
+      const course = getActiveCourse();
+      if (course) setIframeTime(course, sec, true);
+    }
+
+    function answerQuiz(lessonId, qIdx, oIdx) {
+      state.quizAnswers[`${lessonId}_${qIdx}`] = oIdx;
+      saveState();
+      renderPlayerView();
+    }
+
+    function addPinnedNote(e) {
+      e.preventDefault();
+      const course = getActiveCourse();
+      const lesson = getActiveLesson(course);
+      if (!lesson) return;
+      const timeInput = document.getElementById('pin-time-input').value.trim() || formatSec(lesson.startSec);
+      const textInput = document.getElementById('pin-text-input').value.trim();
+      if (!textInput) return;
+
+      if (!state.pinnedNotes[lesson.id]) state.pinnedNotes[lesson.id] = [];
+      state.pinnedNotes[lesson.id].push({
+        timeSec: parseTimeToSec(timeInput),
+        timeLabel: timeInput,
+        text: textInput
+      });
+      document.getElementById('pin-time-input').value = '';
+      document.getElementById('pin-text-input').value = '';
+      saveState();
+      renderPlayerView();
+      showToast('Pinned note at ' + timeInput);
+    }
+
+    function deletePinnedNote(lessonId, idx) {
+      state.pinnedNotes[lessonId].splice(idx, 1);
+      saveState();
+      renderPlayerView();
+    }
+
+    // ---------- PLACEMENT TEST ----------
+    function openPlacementModal() {
+      const course = getActiveCourse();
+      if (!course) return;
+      const container = document.getElementById('placement-questions-container');
+      container.innerHTML = course.lessons.map((l, idx) => {
+        const q = l.quiz[0];
+        return `
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Lesson ${idx + 1}: ${l.title}</span>
+              <span class="text-[11px] font-mono text-zinc-400">${l.durationMin}m</span>
+            </div>
+            <p class="text-xs sm:text-sm font-medium">${q.q}</p>
+            <div class="space-y-1.5">
+              ${q.options.map((opt, oIdx) => `
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="radio" name="place_${l.id}" value="${oIdx}" class="accent-indigo-600" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('placement-modal').classList.remove('hidden');
+    }
+
+    function closePlacementModal() {
+      document.getElementById('placement-modal').classList.add('hidden');
+    }
+
+    function submitPlacementTest() {
+      const course = getActiveCourse();
+      if (!course) return;
+      let skipped = 0;
+      course.lessons.forEach(l => {
+        const selected = document.querySelector(`input[name="place_${l.id}"]:checked`);
+        if (selected && parseInt(selected.value, 10) === l.quiz[0].correct) {
+          state.skippedLessons[l.id] = true;
+          skipped++;
+        } else {
+          delete state.skippedLessons[l.id];
+        }
+      });
+
+      const firstRemaining = course.lessons.find(l => !state.skippedLessons[l.id]);
+      if (firstRemaining) state.activeLessonId = firstRemaining.id;
+      saveState();
+      closePlacementModal();
+      renderPlayerView();
+      showToast(skipped > 0 ? `Skipped ${skipped} known lesson(s)` : 'All lessons kept in plan');
+    }
+
+    function resetSkippedLessons() {
+      const course = getActiveCourse();
+      if (!course) return;
+      course.lessons.forEach(l => delete state.skippedLessons[l.id]);
+      saveState();
+      renderPlayerView();
+      showToast('All lessons restored');
+    }
+
+    // ---------- ROADMAPS ----------
+    function renderRoadmapsView() {
+      const container = document.getElementById('roadmaps-container');
+      if (state.roadmaps.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-2">
+            <p class="text-sm font-semibold">No roadmaps yet</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Create a roadmap to chain multiple courses from your pasted YouTube links.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.roadmaps.map((rm, rIdx) => `
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold">${rm.title}</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">${rm.description}</p>
+          </div>
+          <div class="space-y-2">
+            ${rm.stages.length === 0 ? `<p class="text-xs text-zinc-500">Add a course stage below.</p>` : rm.stages.map(st => {
+              const c = state.courses.find(x => x.id === st.courseId);
+              if (!c) return '';
+              const activeL = c.lessons.filter(l => !state.skippedLessons[l.id]);
+              const done = activeL.filter(l => state.completedLessons[l.id]).length;
+              const pct = activeL.length ? Math.round((done / activeL.length) * 100) : 0;
+              return `
+                <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${st.label}</div>
+                    <div class="text-xs sm:text-sm font-bold truncate">${c.title}</div>
+                    <div class="text-[11px] text-zinc-500">${pct}% complete</div>
+                  </div>
+                  <button onclick="openCourse('${c.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-indigo-600 text-white text-xs font-semibold shrink-0">Open</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${state.courses.length > 0 ? `
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex gap-2">
+              <select id="add-stage-select-${rIdx}" class="flex-1 px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                ${state.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
+              </select>
+              <button onclick="addStageToRoadmap(${rIdx})" class="px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-semibold shrink-0">+ Add Stage</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addStageToRoadmap(rIdx) {
+      const sel = document.getElementById(`add-stage-select-${rIdx}`);
+      if (!sel) return;
+      const rm = state.roadmaps[rIdx];
+      rm.stages.push({ label: `Stage ${rm.stages.length + 1}`, courseId: sel.value });
+      saveState();
+      renderRoadmapsView();
+      showToast('Stage added to roadmap');
+    }
+
+    function createNewRoadmap() {
+      const firstCourse = state.courses[0];
+      state.roadmaps.push({
+        id: 'rm_' + Date.now(),
+        title: `Learning Roadmap #${state.roadmaps.length + 1}`,
+        description: 'Custom multi-course study path.',
+        stages: firstCourse ? [{ label: 'Stage 1', courseId: firstCourse.id }] : []
+      });
+      saveState();
+      renderRoadmapsView();
+      showToast('Roadmap created');
+    }
+
+    function importWorkspace(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === 'object') {
+            state = { ...state, ...parsed };
+            saveState();
+            applyTheme();
+            renderAccessView();
+            renderCourseGrid();
+            showToast('Workspace backup imported!');
+          }
+        } catch (err) {
+          showToast('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportWorkspace() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'coursestudio-private-backup.json';
+      a.click();
+      showToast('Backup exported');
+    }
+
+    // ---------- INIT ----------
+    loadState();
+    applyTheme();
+    renderAccessGate();
+    switchView(state.view || 'explore');
+  </script>
+</body>
+</html>
